@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Details - Habit Inducer</title>
+    <style>
+    /* LeetCode-inspired Theme Variables */
+    :root {
+        --primary: #ffa116;
+        --primary-dark: #e69110;
+        --primary-light: #ffb74d;
+        --secondary: #1a1a1a;
+        --accent: #2e7d32;
+        --accent-light: #4caf50;
+        
+        --bg-primary: #0a0a0a;
+        --bg-secondary: #111111;
+        --bg-card: #1a1a1a;
+        --bg-hover: #2a2a2a;
+        
+        --text-primary: #ffffff;
+        --text-secondary: #b0b0b0;
+        --text-muted: #888888;
+        --text-accent: #ffa116;
+        
+        --success: #4caf50;
+        --warning: #ffa116;
+        --error: #f44336;
+        --info: #2196f3;
+        
+        --border: #333333;
+        --border-light: #444444;
+        
+        --gradient-primary: linear-gradient(135deg, #ffa116 0%, #ff8a00 100%);
+        --gradient-bg: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+        --gradient-card: linear-gradient(145deg, #1a1a1a 0%, #222222 100%);
+    }
+
+    * { 
+        margin:0; 
+        padding:0; 
+        box-sizing:border-box; 
+    }
+    
+    body { 
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+        line-height:1.6; 
+        background: var(--gradient-bg);
+        color: var(--text-primary);
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: var(--bg-card);
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        overflow: hidden;
+        border: 1px solid var(--border);
+    }
+
+    .header {
+        background: var(--gradient-primary);
+        color: var(--secondary);
+        padding: 30px;
+        text-align: center;
+        position: relative;
+    }
+
+    .header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        font-weight: 700;
+    }
+
+    .header .subtitle {
+        font-size: 1.2em;
+        opacity: 0.9;
+    }
+
+    .back-button {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background: rgba(0,0,0,0.2);
+        border: none;
+        color: var(--secondary);
+        padding: 10px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 1em;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .back-button:hover {
+        background: rgba(0,0,0,0.3);
+        transform: translateX(-5px);
+    }
+
+    .content {
+        padding: 30px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+
+    @media (max-width: 768px) {
+        .content {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .stats-card {
+        background: var(--gradient-card);
+        border-radius: 10px;
+        padding: 25px;
+        border: 1px solid var(--border);
+    }
+
+    .stats-card h3 {
+        margin-bottom: 20px;
+        color: var(--text-primary);
+        font-size: 1.5em;
+        background: linear-gradient(135deg, var(--text-primary) 0%, var(--primary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .stat-item {
+        text-align: center;
+        padding: 20px;
+        background: var(--bg-secondary);
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        transition: all 0.3s ease;
+    }
+
+    .stat-item:hover {
+        transform: translateY(-2px);
+        border-color: var(--primary);
+    }
+
+    .stat-value {
+        font-size: 1.8em;
+        font-weight: bold;
+        color: var(--primary);
+        margin-bottom: 5px;
+    }
+
+    .stat-label {
+        font-size: 0.9em;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .progress-section {
+        grid-column: 1 / -1;
+    }
+
+    .progress-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .day-card {
+        background: var(--gradient-card);
+        border: 2px solid var(--border);
+        border-radius: 10px;
+        padding: 20px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .day-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        border-color: var(--primary);
+    }
+
+    .day-card.completed {
+        border-color: var(--success);
+        background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(76, 175, 80, 0.05));
+    }
+
+    .day-card.current {
+        border-color: var(--primary);
+        background: linear-gradient(135deg, rgba(255, 161, 22, 0.1), rgba(255, 161, 22, 0.05));
+    }
+
+    .day-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .day-number {
+        font-weight: bold;
+        color: var(--primary);
+        font-size: 1.1em;
+    }
+
+    .day-status {
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 0.8em;
+        font-weight: bold;
+    }
+
+    .status-completed {
+        background: var(--success);
+        color: white;
+    }
+
+    .status-pending {
+        background: var(--text-secondary);
+        color: var(--text-primary);
+    }
+
+    .task-description {
+        color: var(--text-primary);
+        line-height: 1.5;
+        margin-bottom: 10px;
+    }
+
+    .points-badge {
+        background: gold;
+        color: #333;
+        padding: 4px 8px;
+        border-radius: 10px;
+        font-size: 0.8em;
+        font-weight: bold;
+        display: inline-block;
+    }
+
+    .progress-bar {
+        width: 100%;
+        height: 10px;
+        background: var(--bg-secondary);
+        border-radius: 5px;
+        overflow: hidden;
+        margin: 20px 0;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: var(--gradient-primary);
+        transition: width 0.3s ease;
+    }
+
+    .loading {
+        text-align: center;
+        padding: 40px;
+        color: var(--text-secondary);
+        grid-column: 1 / -1;
+    }
+
+    .error {
+        text-align: center;
+        padding: 40px;
+        color: var(--error);
+        background: rgba(244, 67, 54, 0.1);
+        border-radius: 10px;
+        margin: 20px 0;
+        grid-column: 1 / -1;
+        border: 1px solid var(--error);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: var(--secondary);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(255, 161, 22, 0.3);
+    }
+
+    .btn-secondary {
+        background: var(--bg-secondary);
+        color: var(--text-primary);
+        border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+        background: var(--bg-hover);
+        border-color: var(--primary);
+    }
+
+    .streak-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 15px;
+        padding: 15px;
+        background: var(--bg-secondary);
+        border-radius: 8px;
+        border-left: 4px solid var(--primary);
+    }
+
+    .streak-fire {
+        color: var(--primary);
+        font-size: 1.5em;
+    }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <a href="/" class="back-button">← Back to Dashboard</a>
+            <h1 id="habitTitle">Habit Details</h1>
+            <div class="subtitle" id="habitGoal"></div>
+        </div>
+
+        <div class="content">
+            <div class="stats-card">
+                <h3>Progress Overview</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="stats-grid" id="statsGrid">
+                    <!-- Stats will be populated by JavaScript -->
+                </div>
+                
+                <div class="streak-info">
+                    <span class="streak-fire">🔥</span>
+                    <div>
+                        <div style="font-weight: bold; color: var(--primary);" id="currentStreak">0 day streak</div>
+                        <div style="font-size: 0.9em; color: var(--text-secondary);">Keep going! Consistency is key.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-card">
+                <h3>Points & Achievements</h3>
+                <div class="stats-grid" id="pointsGrid">
+                    <!-- Points and streaks will be populated by JavaScript -->
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="markTodayComplete()">
+                        ✅ Mark Today Complete
+                    </button>
+                    <button class="btn btn-secondary" onclick="shareProgress()">
+                        📢 Share Progress
+                    </button>
+                </div>
+            </div>
+
+            <div class="progress-section">
+                <h3 style="color: var(--text-primary); margin-bottom: 20px;">Daily Plan</h3>
+                <div class="progress-grid" id="progressGrid">
+                    <!-- Daily progress will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get habit ID from URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const habitId = urlParams.get('id');
+
+        // DOM elements
+        const habitTitle = document.getElementById('habitTitle');
+        const habitGoal = document.getElementById('habitGoal');
+        const progressFill = document.getElementById('progressFill');
+        const statsGrid = document.getElementById('statsGrid');
+        const pointsGrid = document.getElementById('pointsGrid');
+        const progressGrid = document.getElementById('progressGrid');
+        const currentStreak = document.getElementById('currentStreak');
+
+        let habitData = null;
+
+        async function loadHabitDetails() {
+            if (!habitId) {
+                showError('No habit ID provided');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const response = await fetch(`/api/habits/progress-detailed/${habitId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    habitData = data.result;
+                    displayHabitDetails(data.result);
+                } else {
+                    showError(data.error || 'Failed to load habit details');
+                }
+            } catch (error) {
+                showError('Error loading habit details: ' + error.message);
+            }
+        }
+
+        function displayHabitDetails(details) {
+            // Set basic info
+            habitTitle.textContent = details.habit_info?.title || 'Habit Details';
+            habitGoal.textContent = details.habit_info?.goal || '';
+
+            // Update progress bar
+            const percentComplete = details.stats.percent_complete || 0;
+            progressFill.style.width = `${percentComplete}%`;
+
+            // Update current streak
+            const streak = details.stats.current_streak || 0;
+            currentStreak.textContent = `${streak} day${streak !== 1 ? 's' : ''} streak`;
+
+            // Display stats
+            statsGrid.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-value">${details.stats.days_done || 0}/${details.stats.no_of_days || 0}</div>
+                    <div class="stat-label">Days Completed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${percentComplete}%</div>
+                    <div class="stat-label">Overall Progress</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${details.stats.remaining_days || 0}</div>
+                    <div class="stat-label">Days Remaining</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${details.stats.longest_streak || 0}</div>
+                    <div class="stat-label">Longest Streak</div>
+                </div>
+            `;
+
+            // Display points and streaks
+            pointsGrid.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-value">${details.stats.daily_points || 0}</div>
+                    <div class="stat-label">Daily Points</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${details.stats.bonus_points || 0}</div>
+                    <div class="stat-label">Bonus Points</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${details.stats.total_points || 0}</div>
+                    <div class="stat-label">Total Points</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">${details.stats.current_streak || 0}</div>
+                    <div class="stat-label">Current Streak</div>
+                </div>
+            `;
+
+            // Display daily progress
+            if (details.daily_progress && details.daily_progress.length > 0) {
+                progressGrid.innerHTML = details.daily_progress.map(day => `
+                    <div class="day-card ${day.completed ? 'completed' : ''} ${isCurrentDay(day.day) ? 'current' : ''}" 
+                         onclick="toggleDayCompletion(${day.day})">
+                        <div class="day-header">
+                            <div class="day-number">${day.day_display || `Day ${day.day}`}</div>
+                            <div class="day-status ${day.completed ? 'status-completed' : 'status-pending'}">
+                                ${day.completed ? 'Completed' : 'Pending'}
+                            </div>
+                        </div>
+                        <div class="task-description">${day.task || 'No task specified'}</div>
+                        ${day.completed ? '<div class="points-badge">+10 points</div>' : ''}
+                    </div>
+                `).join('');
+            } else {
+                progressGrid.innerHTML = `
+                    <div class="error">
+                        <h3>No Progress Data</h3>
+                        <p>No daily progress data available for this habit.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function isCurrentDay(dayNumber) {
+            // Simple logic to highlight current day based on progress
+            // You can enhance this with actual date tracking
+            return false;
+        }
+
+        async function toggleDayCompletion(day) {
+            if (!habitData || !habitId) return;
+
+            try {
+                const response = await fetch('/api/habits/mark-progress', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_habit_id: parseInt(habitId),
+                        day: day,
+                        done: true
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Reload the habit details to reflect the change
+                    loadHabitDetails();
+                    
+                    // Show success message
+                    showTemporaryMessage('Day marked as complete! +10 points', 'success');
+                } else {
+                    showTemporaryMessage(result.error || 'Failed to mark progress', 'error');
+                }
+            } catch (error) {
+                showTemporaryMessage('Error marking progress', 'error');
+            }
+        }
+
+        async function markTodayComplete() {
+            if (!habitData || !habitId) return;
+
+            // Find the current day (you might want to implement more sophisticated logic)
+            const today = new Date().getDate() % (habitData.stats.no_of_days || 30) || 1;
+            
+            await toggleDayCompletion(today);
+        }
+
+        function shareProgress() {
+            if (!habitData) return;
+
+            const title = habitData.habit_info?.title || 'My Habit';
+            const progress = habitData.stats.percent_complete || 0;
+            const streak = habitData.stats.current_streak || 0;
+
+            const shareText = `🎯 I'm ${progress}% through my "${title}" habit with a ${streak}-day streak! Tracking my progress with Habit Inducer. #HabitInducer #Progress`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Habit Progress',
+                    text: shareText,
+                    url: window.location.href
+                }).catch(() => {
+                    copyToClipboard(shareText);
+                });
+            } else {
+                copyToClipboard(shareText);
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showTemporaryMessage('Progress copied to clipboard!', 'success');
+            }).catch(() => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showTemporaryMessage('Progress copied to clipboard!', 'success');
+            });
+        }
+
+        function showLoading() {
+            progressGrid.innerHTML = `
+                <div class="loading">
+                    <h3>Loading Habit Details...</h3>
+                    <p>Please wait while we load your progress data.</p>
+                </div>
+            `;
+        }
+
+        function showError(message) {
+            progressGrid.innerHTML = `
+                <div class="error">
+                    <h3>Error</h3>
+                    <p>${message}</p>
+                    <button class="btn btn-primary" onclick="loadHabitDetails()" style="margin-top: 15px;">Retry</button>
+                </div>
+            `;
+        }
+
+        function showTemporaryMessage(message, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: 600;
+                z-index: 1000;
+                animation: slideInRight 0.3s ease;
+                background: ${type === 'success' ? '#4caf50' : '#f44336'};
+                border-left: 4px solid ${type === 'success' ? '#388e3c' : '#d32f2f'};
+            `;
+            messageDiv.textContent = message;
+            document.body.appendChild(messageDiv);
+
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        // Load habit details when page loads
+        document.addEventListener('DOMContentLoaded', loadHabitDetails);
+    </script>
+</body>
+</html>

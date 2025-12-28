@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Habit Inducer</title>
+    <style>
+    /* LeetCode-inspired Theme Variables */
+    :root {
+        --primary: #ffa116;
+        --primary-dark: #e69110;
+        --primary-light: #ffb74d;
+        --secondary: #1a1a1a;
+        --accent: #2e7d32;
+        --accent-light: #4caf50;
+        
+        --bg-primary: #0a0a0a;
+        --bg-secondary: #111111;
+        --bg-card: #1a1a1a;
+        --bg-hover: #2a2a2a;
+        
+        --text-primary: #ffffff;
+        --text-secondary: #b0b0b0;
+        --text-muted: #888888;
+        --text-accent: #ffa116;
+        
+        --success: #4caf50;
+        --warning: #ffa116;
+        --error: #f44336;
+        --info: #2196f3;
+        
+        --border: #333333;
+        --border-light: #444444;
+        
+        --gradient-primary: linear-gradient(135deg, #ffa116 0%, #ff8a00 100%);
+        --gradient-bg: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+        --gradient-card: linear-gradient(145deg, #1a1a1a 0%, #222222 100%);
+    }
+
+    * { 
+        margin:0; 
+        padding:0; 
+        box-sizing:border-box; 
+    }
+    
+    body { 
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+        line-height:1.6; 
+        background: var(--gradient-bg);
+        color: var(--text-primary);
+        min-height: 100vh;
+        overflow: hidden;
+    }
+
+    /* Floating Animation */
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(180deg); }
+    }
+
+    .floating-shapes {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: -1;
+    }
+
+    .shape {
+        position: absolute;
+        border-radius: 50%;
+        background: linear-gradient(45deg, var(--primary), var(--accent-light));
+        opacity: 0.1;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    .shape-1 {
+        width: 100px;
+        height: 100px;
+        top: 10%;
+        left: 10%;
+        animation-delay: 0s;
+    }
+
+    .shape-2 {
+        width: 150px;
+        height: 150px;
+        top: 60%;
+        left: 80%;
+        animation-delay: 1s;
+    }
+
+    .shape-3 {
+        width: 80px;
+        height: 80px;
+        top: 80%;
+        left: 20%;
+        animation-delay: 2s;
+    }
+
+    .shape-4 {
+        width: 120px;
+        height: 120px;
+        top: 20%;
+        left: 70%;
+        animation-delay: 3s;
+    }
+
+    .shape-5 {
+        width: 90px;
+        height: 90px;
+        top: 70%;
+        left: 40%;
+        animation-delay: 4s;
+    }
+
+    .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .login-wrapper {
+        display: flex;
+        width: 100%;
+        max-width: 1200px;
+        height: 80vh;
+        min-height: 600px;
+        background: var(--bg-card);
+        border-radius: 20px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+        border: 1px solid var(--border);
+        position: relative;
+    }
+
+    /* Welcome Panel */
+    .welcome-panel {
+        flex: 1;
+        background: var(--gradient-primary);
+        color: var(--secondary);
+        padding: 60px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .welcome-panel::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(0,0,0,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .welcome-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+    }
+
+    .welcome-logo {
+        font-size: 80px;
+        margin-bottom: 20px;
+        animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+        40% { transform: translateY(-10px); }
+        60% { transform: translateY(-5px); }
+    }
+
+    .welcome-title {
+        font-size: 3em;
+        font-weight: 700;
+        margin-bottom: 16px;
+        line-height: 1.1;
+    }
+
+    .welcome-subtitle {
+        font-size: 1.2em;
+        opacity: 0.9;
+        margin-bottom: 40px;
+    }
+
+    .panel-btn {
+        background: rgba(0,0,0,0.2);
+        color: var(--secondary);
+        border: 2px solid var(--secondary);
+        padding: 12px 30px;
+        border-radius: 25px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 16px;
+    }
+
+    .panel-btn:hover {
+        background: var(--secondary);
+        color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    /* Forms Container */
+    .forms-container {
+        flex: 1;
+        padding: 60px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-forms {
+        width: 100%;
+        max-width: 400px;
+        position: relative;
+        height: 100%;
+    }
+
+    .auth-form {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        opacity: 0;
+        transform: translateX(100%);
+        pointer-events: none;
+        transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    .auth-form.active {
+        opacity: 1;
+        transform: translateX(0);
+        pointer-events: all;
+    }
+
+    .auth-form.exiting {
+        opacity: 0;
+        transform: translateX(-100%);
+    }
+
+    .auth-form.entering {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+
+    .form-title {
+        font-size: 2.5em;
+        font-weight: 700;
+        margin-bottom: 10px;
+        background: linear-gradient(135deg, var(--text-primary) 0%, var(--primary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        transform: translateY(20px);
+        opacity: 0;
+        animation: slideDownFadeIn 0.6s ease forwards 0.2s;
+    }
+
+    .form-subtitle {
+        color: var(--text-secondary);
+        margin-bottom: 40px;
+        font-size: 1.1em;
+        transform: translateY(20px);
+        opacity: 0;
+        animation: slideDownFadeIn 0.6s ease forwards 0.3s;
+    }
+
+    @keyframes slideDownFadeIn {
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .form-group { 
+        margin-bottom: 25px; 
+        position: relative;
+        transform: translateY(20px);
+        opacity: 0;
+        animation: slideDownFadeIn 0.6s ease forwards;
+    }
+
+    .auth-form.active .form-group:nth-child(1) { animation-delay: 0.4s; }
+    .auth-form.active .form-group:nth-child(2) { animation-delay: 0.5s; }
+    .auth-form.active .form-group:nth-child(3) { animation-delay: 0.6s; }
+    .auth-form.active .form-group:nth-child(4) { animation-delay: 0.7s; }
+
+    .form-group label { 
+        display: block; 
+        margin-bottom: 8px; 
+        font-weight: 600; 
+        color: var(--text-primary); 
+        font-size: 14px;
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .form-input { 
+        width: 100%; 
+        padding: 16px 20px; 
+        background: var(--bg-secondary); 
+        color: var(--text-primary); 
+        border: 2px solid var(--border); 
+        border-radius: 12px; 
+        font-size: 16px; 
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(255, 161, 22, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-size: 18px;
+        transition: color 0.3s ease;
+        padding: 5px;
+    }
+
+    .password-toggle:hover {
+        color: var(--primary);
+    }
+
+    .btn-login { 
+        background: var(--gradient-primary); 
+        color: var(--secondary); 
+        padding: 16px 30px; 
+        border: none; 
+        border-radius: 12px; 
+        cursor: pointer; 
+        font-size: 16px; 
+        font-weight: 600; 
+        width: 100%; 
+        margin-top: 10px; 
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        transform: translateY(20px);
+        opacity: 0;
+        animation: slideDownFadeIn 0.6s ease forwards 0.8s;
+    }
+
+    .btn-login:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(255, 161, 22, 0.3);
+    }
+
+    .btn-login:active {
+        transform: translateY(0);
+    }
+
+    .form-footer {
+        text-align: center;
+        margin-top: 30px;
+        color: var(--text-secondary);
+        transform: translateY(20px);
+        opacity: 0;
+        animation: slideDownFadeIn 0.6s ease forwards 0.9s;
+    }
+
+    .switch-form {
+        color: var(--primary);
+        background: none;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+        text-decoration: underline;
+        transition: color 0.3s ease;
+        position: relative;
+        padding: 2px 4px;
+    }
+
+    .switch-form:hover {
+        color: var(--primary-light);
+    }
+
+    /* Button Loader */
+    .btn-loader {
+        display: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid transparent;
+        border-top: 2px solid var(--secondary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    @keyframes spin {
+        0% { transform: translate(-50%, -50%) rotate(0deg); }
+        100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .btn-login.loading .btn-text {
+        opacity: 0;
+    }
+
+    .btn-login.loading .btn-loader {
+        display: block;
+    }
+
+    /* Alerts */
+    .login-alerts {
+        margin-top: 20px;
+        transform: translateY(20px);
+        opacity: 0;
+        animation: slideDownFadeIn 0.6s ease forwards 1s;
+    }
+
+    .alert {
+        padding: 16px 20px;
+        border-radius: 12px;
+        margin: 8px 0;
+        border-left: 4px solid;
+        animation: slideInUp 0.5s ease-out;
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .alert-success { 
+        background: rgba(76, 175, 80, 0.1); 
+        color: #b8ffd0; 
+        border-left-color: var(--success); 
+    }
+    
+    .alert-error { 
+        background: rgba(244, 67, 54, 0.1); 
+        color: #ffd1d1; 
+        border-left-color: var(--error); 
+    }
+    
+    .alert-info { 
+        background: rgba(33, 150, 243, 0.1); 
+        color: #85c1e9; 
+        border-left-color: var(--info); 
+    }
+
+    /* Ripple Effect */
+    .ripple {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.7);
+        transform: scale(0);
+        animation: ripple-animation 0.6s linear;
+    }
+
+    @keyframes ripple-animation {
+        to {
+            transform: scale(4);
+            opacity: 0;
+        }
+    }
+
+    /* Shine effect on button hover */
+    .btn-login::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(
+            to right,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.3) 50%,
+            rgba(255, 255, 255, 0) 100%
+        );
+        transform: rotate(30deg);
+        transition: transform 0.6s;
+        opacity: 0;
+    }
+
+    .btn-login:hover::after {
+        transform: translateX(100%) rotate(30deg);
+        opacity: 1;
+    }
+
+    /* Pulse animation for panel button */
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(255, 161, 22, 0.4);
+        }
+        70% {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 10px rgba(255, 161, 22, 0);
+        }
+        100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(255, 161, 22, 0);
+        }
+    }
+
+    .panel-btn.animating {
+        animation: pulse 0.5s ease;
+    }
+
+    /* Fade in welcome message */
+    #welcome-message {
+        opacity: 0;
+        transform: translateY(10px);
+        animation: slideDownFadeIn 0.6s ease forwards 0.4s;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 968px) {
+        .login-wrapper {
+            flex-direction: column;
+            height: auto;
+            min-height: 100vh;
+        }
+
+        .welcome-panel {
+            padding: 40px 20px;
+            min-height: 300px;
+        }
+
+        .welcome-title {
+            font-size: 2em;
+        }
+
+        .forms-container {
+            padding: 40px 20px;
+            min-height: 500px;
+        }
+
+        .auth-form {
+            transform: translateY(100%);
+        }
+        
+        .auth-form.exiting {
+            transform: translateY(-100%);
+        }
+        
+        .auth-form.entering {
+            transform: translateY(100%);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .login-container {
+            padding: 10px;
+        }
+
+        .welcome-title {
+            font-size: 1.8em;
+        }
+
+        .form-title {
+            font-size: 2em;
+        }
+
+        .welcome-logo {
+            font-size: 60px;
+        }
+    }
+    </style>
+</head>
+<body>
+    <!-- Floating Background Shapes -->
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+        <div class="shape shape-5"></div>
+    </div>
+
+    <div class="login-container">
+        <div class="login-wrapper" id="loginWrapper">
+            <!-- Welcome Panel -->
+            <div class="welcome-panel">
+                <div class="welcome-content">
+                    <div class="welcome-logo">🎯</div>
+                    <h1 class="welcome-title">Habit Inducer</h1>
+                    <p class="welcome-subtitle">Achieve mastery through challenge</p>
+                    <p id="welcome-message" class="welcome-subtitle">Ready to transform your habits? Sign in to continue your journey.</p>
+                    <button id="panel-btn" class="panel-btn" onclick="switchToSignup()">Create Account</button>
+                </div>
+            </div>
+
+            <!-- Forms Container -->
+            <div class="forms-container">
+                <div class="auth-forms">
+                    <!-- Login Form -->
+                    <form id="login-form" class="auth-form login-form active" onsubmit="handleLogin(event)">
+                        <h2 class="form-title">Welcome Back</h2>
+                        <p class="form-subtitle">Sign in to continue your journey</p>
+                        
+                        <div class="form-group">
+                            <label for="login-username">Username</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="login-username" class="form-input" placeholder="Enter your username" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <div class="input-wrapper">
+                                <input type="password" id="login-password" class="form-input" placeholder="Enter your password" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('login-password', this)">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-login">
+                            <span class="btn-text">Sign In</span>
+                            <div class="btn-loader"></div>
+                        </button>
+                        
+                        <div class="form-footer">
+                            Don't have an account? 
+                            <button type="button" class="switch-form" onclick="switchToSignup()">Sign up</button>
+                        </div>
+                    </form>
+
+                    <!-- Signup Form -->
+                    <form id="signup-form" class="auth-form signup-form" onsubmit="handleSignup(event)">
+                        <h2 class="form-title">Join Our Community</h2>
+                        <p class="form-subtitle">Start building better habits today</p>
+                        
+                        <div class="form-group">
+                            <label for="signup-username">Username</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="signup-username" class="form-input" placeholder="Choose a username" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="signup-password">Password</label>
+                            <div class="input-wrapper">
+                                <input type="password" id="signup-password" class="form-input" placeholder="Create a password (min. 6 characters)" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('signup-password', this)">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="signup-confirm-password">Confirm Password</label>
+                            <div class="input-wrapper">
+                                <input type="password" id="signup-confirm-password" class="form-input" placeholder="Confirm your password" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('signup-confirm-password', this)">
+                                    👁️
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn-login">
+                            <span class="btn-text">Create Account</span>
+                            <div class="btn-loader"></div>
+                        </button>
+                        
+                        <div class="form-footer">
+                            Already have an account? 
+                            <button type="button" class="switch-form" onclick="switchToLogin()">Sign in</button>
+                        </div>
+                    </form>
+
+                    <!-- Alert container -->
+                    <div id="login-alerts" class="login-alerts"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // Form switching with beautiful animations
+    let isAnimating = false;
+
+    function switchToSignup() {
+        if (isAnimating) return;
+        isAnimating = true;
+        
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        const welcomeMessage = document.getElementById('welcome-message');
+        const panelBtn = document.getElementById('panel-btn');
+        
+        // Add pulse animation to panel button
+        panelBtn.classList.add('animating');
+        setTimeout(() => {
+            panelBtn.classList.remove('animating');
+        }, 500);
+        
+        // Set exiting animation for login form
+        loginForm.classList.remove('active');
+        loginForm.classList.add('exiting');
+        
+        // Set entering animation for signup form
+        signupForm.classList.add('entering');
+        
+        // After a short delay, switch the forms
+        setTimeout(() => {
+            loginForm.classList.remove('exiting');
+            signupForm.classList.remove('entering');
+            signupForm.classList.add('active');
+            
+            // Update welcome message and button
+            welcomeMessage.textContent = "Join thousands of users building better habits!";
+            welcomeMessage.style.animation = 'none';
+            setTimeout(() => {
+                welcomeMessage.style.animation = 'slideDownFadeIn 0.6s ease forwards 0.4s';
+            }, 10);
+            
+            panelBtn.textContent = "Sign In";
+            panelBtn.onclick = switchToLogin;
+            
+            isAnimating = false;
+        }, 300);
+    }
+
+    function switchToLogin() {
+        if (isAnimating) return;
+        isAnimating = true;
+        
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        const welcomeMessage = document.getElementById('welcome-message');
+        const panelBtn = document.getElementById('panel-btn');
+        
+        // Add pulse animation to panel button
+        panelBtn.classList.add('animating');
+        setTimeout(() => {
+            panelBtn.classList.remove('animating');
+        }, 500);
+        
+        // Set exiting animation for signup form
+        signupForm.classList.remove('active');
+        signupForm.classList.add('exiting');
+        
+        // Set entering animation for login form
+        loginForm.classList.add('entering');
+        
+        // After a short delay, switch the forms
+        setTimeout(() => {
+            signupForm.classList.remove('exiting');
+            loginForm.classList.remove('entering');
+            loginForm.classList.add('active');
+            
+            // Update welcome message and button
+            welcomeMessage.textContent = "Ready to transform your habits? Sign in to continue your journey.";
+            welcomeMessage.style.animation = 'none';
+            setTimeout(() => {
+                welcomeMessage.style.animation = 'slideDownFadeIn 0.6s ease forwards 0.4s';
+            }, 10);
+            
+            panelBtn.textContent = "Create Account";
+            panelBtn.onclick = switchToSignup;
+            
+            isAnimating = false;
+        }, 300);
+    }
+
+    // Toggle password visibility with animation
+    function togglePassword(inputId, button) {
+        const input = document.getElementById(inputId);
+        
+        // Add scale animation
+        button.style.transform = 'translateY(-50%) scale(0.9)';
+        
+        setTimeout(() => {
+            if (input.type === 'password') {
+                input.type = 'text';
+                button.textContent = '🙈';
+            } else {
+                input.type = 'password';
+                button.textContent = '👁️';
+            }
+            
+            button.style.transform = 'translateY(-50%) scale(1.1)';
+            
+            setTimeout(() => {
+                button.style.transform = 'translateY(-50%) scale(1)';
+            }, 150);
+        }, 100);
+    }
+
+    // Add ripple effect to buttons
+    document.querySelectorAll('.btn-login, .panel-btn, .switch-form').forEach(button => {
+        button.addEventListener('click', function(e) {
+            if (this.classList.contains('switch-form')) {
+                // Skip ripple for switch-form during animation
+                if (isAnimating) return;
+            }
+            
+            const ripple = document.createElement('span');
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.classList.add('ripple');
+            
+            this.appendChild(ripple);
+            
+            setTimeout(() => {
+                if (ripple.parentNode) {
+                    ripple.remove();
+                }
+            }, 600);
+        });
+    });
+
+    // Handle login
+    async function handleLogin(event) {
+        event.preventDefault();
+        const username = document.getElementById('login-username').value;
+        const password = document.getElementById('login-password').value;
+        const button = event.target.querySelector('.btn-login');
+        
+        setLoading(button, true);
+        showAlert('', 'info');
+        
+        try {
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                showAlert('Login successful! Redirecting...', 'success');
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 1000);
+            } else {
+                showAlert(result.error || 'Invalid credentials', 'error');
+            }
+        } catch (error) {
+            showAlert('An error occurred. Please try again.', 'error');
+        } finally {
+            setLoading(button, false);
+        }
+    }
+
+    // Handle signup
+    async function handleSignup(event) {
+        event.preventDefault();
+        const username = document.getElementById('signup-username').value;
+        const password = document.getElementById('signup-password').value;
+        const confirmPassword = document.getElementById('signup-confirm-password').value;
+        const button = event.target.querySelector('.btn-login');
+        
+        if (password !== confirmPassword) {
+            showAlert('Passwords do not match', 'error');
+            return;
+        }
+        
+        if (password.length < 6) {
+            showAlert('Password must be at least 6 characters', 'error');
+            return;
+        }
+        
+        setLoading(button, true);
+        showAlert('', 'info');
+        
+        try {
+            const response = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                showAlert('Registration successful! Please login.', 'success');
+                document.getElementById('signup-form').reset();
+                setTimeout(() => {
+                    switchToLogin();
+                    document.getElementById('login-username').value = username;
+                }, 1500);
+            } else {
+                showAlert(result.error || 'Registration failed', 'error');
+            }
+        } catch (error) {
+            showAlert('An error occurred. Please try again.', 'error');
+        } finally {
+            setLoading(button, false);
+        }
+    }
+
+    // Show alert messages
+    function showAlert(message, type) {
+        const container = document.getElementById('login-alerts');
+        if (!message) {
+            container.innerHTML = '';
+            return;
+        }
+        
+        container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        setTimeout(() => {
+            container.innerHTML = '';
+        }, 5000);
+    }
+
+    // Set loading state
+    function setLoading(buttonEl, isLoading) {
+        if (!buttonEl) return;
+        if (isLoading) {
+            buttonEl.classList.add('loading');
+            buttonEl.disabled = true;
+        } else {
+            buttonEl.classList.remove('loading');
+            buttonEl.disabled = false;
+        }
+    }
+
+    // Check if user is already logged in
+    async function checkAuth() {
+        try {
+            const response = await fetch('/api/user');
+            const result = await response.json();
+            
+            if (result.logged_in) {
+                window.location.href = '/';
+            }
+        } catch (error) {
+            // Ignore errors, just stay on login page
+        }
+    }
+
+    // Add focus animations to inputs
+    document.querySelectorAll('.form-input').forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'translateY(-2px)';
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'translateY(0)';
+        });
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', checkAuth);
+    
+    // Prevent form submission spam
+    document.querySelectorAll('form').forEach(form => {
+        let lastSubmit = 0;
+        form.addEventListener('submit', function(e) {
+            const now = Date.now();
+            if (now - lastSubmit < 2000) {
+                e.preventDefault();
+                showAlert('Please wait before trying again', 'error');
+                return false;
+            }
+            lastSubmit = now;
+        });
+    });
+
+    // Add hover effect to panel button
+    const panelBtn = document.getElementById('panel-btn');
+    if (panelBtn) {
+        panelBtn.addEventListener('mouseenter', () => {
+            if (!isAnimating) {
+                panelBtn.style.transform = 'translateY(-2px) scale(1.05)';
+            }
+        });
+        
+        panelBtn.addEventListener('mouseleave', () => {
+            panelBtn.style.transform = 'translateY(0) scale(1)';
+        });
+    }
+    </script>
+</body>
+</html>
