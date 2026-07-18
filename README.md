@@ -81,7 +81,8 @@ The application provides a RESTful API for all major operations:
 
 ## Contributing
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+Aditya Gawali    
+Atharva Ghule
 
 ## Acknowledgments
 
